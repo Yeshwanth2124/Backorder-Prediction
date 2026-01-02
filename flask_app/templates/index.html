@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Intelligence | Backorder Prediction</title>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        corporate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        brand: {
+                            blue: '#0f52ba', /* Professional Blue */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f1f5f9;
+            /* Slate 100 */
+        }
+
+        .dashboard-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .input-group-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.875rem;
+            color: #1e293b;
+            transition: all 0.2s;
+            background-color: #fff;
+        }
+
+        .form-input:focus {
+            border-color: #0f52ba;
+            outline: none;
+            box-shadow: 0 0 0 1px #0f52ba;
+        }
+
+        .form-section {
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 2rem;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.25rem;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Header -->
+        <header
+            class="mb-10 border-b border-slate-200 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Backorder<span
+                        class="text-brand-blue">Prediction</span></h1>
+                <p class="text-slate-500 mt-1">Supply Chain Analytics & Risk Management</p>
+            </div>
+            <div class="text-right">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">System Status</div>
+                <div class="text-sm font-medium text-emerald-600">● Online v2.1</div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Main Form Column -->
+            <div class="lg:col-span-2">
+                <div class="dashboard-card p-8">
+                    <form action="{{ url_for('predict_data') }}" method="post">
+
+                        <!-- Product ID -->
+                        <div class="form-section">
+                            <h3 class="section-title">Product details</h3>
+                            <div>
+                                <label class="input-group-label">Product SKU</label>
+                                <select name="product" required class="form-input bg-slate-50 cursor-pointer">
+                                    <option value="" disabled selected>Select a product SKU...</option>
+                                    <option value="Apple iPhone 12">Apple iPhone 12</option>
+                                    <option value="Apple iPhone 12 Mini">Apple iPhone 12 Mini</option>
+                                    <option value="Apple iPhone 13">Apple iPhone 13</option>
+                                    <option value="Apple iPhone 13 Mini">Apple iPhone 13 Mini</option>
+                                    <option value="Apple iPhone 13 Pro">Apple iPhone 13 Pro</option>
+                                    <option value="Apple iPhone 13 Pro Max">Apple iPhone 13 Pro Max</option>
+                                    <option value="Apple iPhone 14">Apple iPhone 14</option>
+                                    <option value="Apple iPhone 14 Plus">Apple iPhone 14 Plus</option>
+                                    <option value="Apple iPhone 14 Pro">Apple iPhone 14 Pro</option>
+                                    <option value="Apple iPhone 14 Pro Max">Apple iPhone 14 Pro Max</option>
+                                    <option value="Apple MacBook Air">Apple MacBook Air</option>
+                                    <option value="Apple MacBook Pro">Apple MacBook Pro</option>
+                                    <option value="Seagate NVME SSD 128 GB">Seagate NVME SSD 128 GB</option>
+                                    <option value="Seagate NVME SSD 256 GB">Seagate NVME SSD 256 GB</option>
+                                    <option value="Seagate NVME SSD 512 GB">Seagate NVME SSD 512 GB</option>
+                                    <option value="Apple Airpods Pro">Apple Airpods Pro</option>
+                                    <option value="Apple Airpods Pro 2">Apple Airpods Pro 2</option>
+                                    <option value="Apple Airpods">Apple Airpods</option>
+                                    <option value="Apple Airpods 2">Apple Airpods 2</option>
+                                    <option value="Apple Airpods 3">Apple Airpods 3</option>
+                                    <option value="Kingston RAM 4 GB">Kingston RAM 4 GB</option>
+                                    <option value="Kingston RAM 8 GB">Kingston RAM 8 GB</option>
+                                    <option value="Kingston RAM 16 GB">Kingston RAM 16 GB</option>
+                                    <option value="Kingston RAM 32 GB">Kingston RAM 32 GB</option>
+                                    <option value="WD NVMe SSD 128 GB">WD NVMe SSD 128 GB</option>
+                                    <option value="WD NVMe 256 GB">WD NVMe 256 GB</option>
+                                    <option value="WD NVMe 512 GB">WD NVMe 512 GB</option>
+                                    <option value="Crucial SSD 500 GB">Crucial SSD 500 GB</option>
+                                    <option value="Crucial SSD 1 TB">Crucial SSD 1 TB</option>
+                                    <option value="Zebronics SSD 128 GB">Zebronics SSD 128 GB</option>
+                                    <option value="Zebronics SSD 256 GB">Zebronics SSD 256 GB</option>
+                                    <option value="Zebronics SSD 512 GB">Zebronics SSD 512 GB</option>
+                                    <option value="Samsung SSD 1 TB">Samsung SSD 1 TB</option>
+                                    <option value="Corsair RAM 16 GB">Corsair RAM 16 GB</option>
+                                    <option value="AMD Radeon Graphics 8 GB">AMD Radeon Graphics 8 GB</option>
+                                    <option value="Gigabyte GeForce GTX 1650 4GB">Gigabyte GeForce GTX 1650 4GB</option>
+                                    <option value="Gigabyte GeForce GTX 1650 12GB">Gigabyte GeForce GTX 1650 12GB
+                                    </option>
+                                    <option value="Asus GeForce GTX 1650 12 GB">Asus GeForce GTX 1650 12 GB</option>
+                                    <option value="Asus GeForce 3060Ti 16 GB">Asus GeForce 3060Ti 16 GB</option>
+                                    <option value="MSI Gaming PC Case">MSI Gaming PC Case</option>
+                                    <option value="Ant MidTower Computer Case">Ant MidTower Computer Case</option>
+                                    <option value="Corsair Carbide Mid-Tower Gaming Case">Corsair Carbide Mid-Tower
+                                        Gaming Case</option>
+                                    <option value="Artis Joy 2.0 Slim Gaming Case">Artis Joy 2.0 Slim Gaming Case
+                                    </option>
+                                    <option value="Asus Vivobook 15 (2021)">Asus Vivobook 15 (2021)</option>
+                                    <option value="Asus Vivobook 14 (2021)">Asus Vivobook 14 (2021)</option>
+                                    <option value="Asus TUF Gaming A15">Asus TUF Gaming A15</option>
+                                    <option value="Acer Aspire Lite">Acer Aspire Lite</option>
+                                    <option value="Acer Aspire 5">Acer Aspire 5</option>
+                                    <option value="Asus Vivobook 16X (2021)">Asus Vivobook 16X (2021)</option>
+                                    <option value="Asus TUF Gaming F15">Asus TUF Gaming F15</option>
+                                    <option value="Lenovo Thinkpad 15">Lenovo Thinkpad 15</option>
+                                    <option value="Lenovo IdeaPad Slim 3">Lenovo IdeaPad Slim 3</option>
+                                    <option value="Fujitsu UH-X 13.3">Fujitsu UH-X 13.3</option>
+                                    <option value="Asus ROG Strix G18">Asus ROG Strix G18</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Demand Forecast -->
+                        <div class="form-section">
+                            <h3 class="section-title">Demand Forecast</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="input-group-label">Next 3 Months</label>
+                                    <input type="number" name="forecast3" placeholder="0" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">Next 6 Months</label>
+                                    <input type="number" name="forecast6" placeholder="0" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">Next 9 Months</label>
+                                    <input type="number" name="forecast9" placeholder="0" required class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historical Sales -->
+                        <div class="form-section">
+                            <h3 class="section-title">Historical Sales Volume</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="input-group-label">Prior 1 Month</label>
+                                    <input type="number" name="sales1" placeholder="0" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">Prior 3 Months</label>
+                                    <input type="number" name="sales3" placeholder="0" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">Prior 6 Months</label>
+                                    <input type="number" name="sales6" placeholder="0" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">Prior 9 Months</label>
+                                    <input type="number" name="sales9" placeholder="0" required class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supplier Performance -->
+                        <div class="form-section">
+                            <h3 class="section-title">Supplier Performance Metrics</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="input-group-label">6 Month Performance (0.00 - 1.00)</label>
+                                    <input type="number" step="0.01" min="0" max="1" name="perf6" placeholder="0.95"
+                                        required class="form-input bg-yellow-50 border-yellow-200">
+                                </div>
+                                <div>
+                                    <label class="input-group-label">12 Month Performance (0.00 - 1.00)</label>
+                                    <input type="number" step="0.01" min="0" max="1" name="perf12" placeholder="0.92"
+                                        required class="form-input bg-yellow-50 border-yellow-200">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <button type="submit"
+                                class="w-full bg-brand-blue hover:bg-blue-800 text-white font-semibold py-3 px-6 rounded shadow-sm hover:shadow transition-colors duration-200 uppercase tracking-wide text-sm">
+                                Analyze Backorder Risk
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar / Results -->
+            <div class="lg:col-span-1 space-y-6">
+
+                <!-- Prediction Result Card -->
+                {% if prediction_text is defined %}
+                <div class="dashboard-card overflow-hidden">
+                    {% if prediction_text == 1 %}
+                    <!-- Danger Result -->
+                    <div class="bg-red-600 px-6 py-4 border-b border-red-700">
+                        <div class="text-white font-bold uppercase tracking-wider text-sm">Risk Assessment</div>
+                    </div>
+                    <div class="p-6 bg-red-50">
+                        <h2 class="text-2xl font-bold text-red-900 mb-2">High Risk Detected</h2>
+                        <p class="text-red-800 text-sm leading-relaxed mb-4">
+                            The model indicates a high probability of backorder for this SKU.
+                        </p>
+                        <hr class="border-red-200 mb-4">
+                        <div class="text-xs font-semibold text-red-700 uppercase">Recommendation</div>
+                        <p class="text-red-900 font-medium mt-1">Review safety stock & expedite supplier.</p>
+                    </div>
+
+                    {% elif prediction_text == 0 %}
+                    <!-- Safe Result -->
+                    <div class="bg-emerald-600 px-6 py-4 border-b border-emerald-700">
+                        <div class="text-white font-bold uppercase tracking-wider text-sm">Risk Assessment</div>
+                    </div>
+                    <div class="p-6 bg-emerald-50">
+                        <h2 class="text-2xl font-bold text-emerald-900 mb-2">Low Risk</h2>
+                        <p class="text-emerald-800 text-sm leading-relaxed mb-4">
+                            Inventory levels appear healthy based on current demand forecasts.
+                        </p>
+                        <hr class="border-emerald-200 mb-4">
+                        <div class="text-xs font-semibold text-emerald-700 uppercase">Recommendation</div>
+                        <p class="text-emerald-900 font-medium mt-1">No immediate action required.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Info Card -->
+                <div class="dashboard-card p-6">
+                    <h4
+                        class="font-bold text-slate-800 mb-4 text-sm uppercase tracking-wide border-b border-slate-100 pb-2">
+                        Analysis Parameters</h4>
+                    <div class="text-sm space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Prediction Engine</span>
+                            <span class="font-medium text-slate-700">XGBoost Classifier</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Confidence Threshold</span>
+                            <span class="font-medium text-slate-700">0.50</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Data Source</span>
+                            <span class="font-medium text-slate-700">ERP Sync (Daily)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                    <p class="text-xs text-slate-400">Inventory Intelligence © 2026</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
