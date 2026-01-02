@@ -24,7 +24,7 @@ The solution includes data preprocessing, class imbalance handling, model traini
 - 📈 **Streamlit-based interactive dashboard**
 - 📦 **Modular & scalable project structure**
 
-## �️ Project Structure
+## Project Structure
 
 ```bash
 Backorder-Prediction/
@@ -155,7 +155,7 @@ Contributions are welcome!
 3. Commit your changes.
 4. Submit a pull request.
 
-## � Author
+## Author
 
 **Yeshwanth Goud**
 
